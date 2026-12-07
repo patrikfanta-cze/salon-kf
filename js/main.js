@@ -157,4 +157,24 @@
 
   /* ---------- rok v patičce ---------- */
   document.querySelectorAll('[data-year]').forEach(function (el) { el.textContent = new Date().getFullYear(); });
+  /* ---------- Z Instagramu: obrázky i seznam leží na našem serveru, návštěvník se s Metou nespojí ---------- */
+  var ig = document.getElementById('instagram');
+  if (ig && window.fetch) {
+    var IG = 'https://salon-kf.stat.patrikfanta.cz/instagram/';
+    fetch(IG + 'prispevky.json').then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+      var p = (d && d.prispevky) || [];
+      if (p.length < 4) return; // málo příspěvků = sekci radši neukázat
+      var m = ig.querySelector('.ig-mrizka');
+      p.slice(0, 8).forEach(function (x) {
+        var a = document.createElement('a'), img = document.createElement('img');
+        a.href = x.odkaz || 'https://www.instagram.com/kosmeticky_salon_k.f/'; a.target = '_blank'; a.rel = 'noopener';
+        img.src = IG + encodeURIComponent(x.obrazek); img.loading = 'lazy';
+        img.alt = x.popis ? x.popis.slice(0, 120) : 'Příspěvek z Instagramu';
+        a.appendChild(img);
+        if (x.video) { var v = document.createElement('span'); v.className = 'ig-video'; v.textContent = '▶'; v.setAttribute('aria-hidden', 'true'); a.appendChild(v); }
+        m.appendChild(a);
+      });
+      ig.hidden = false;
+    }).catch(function () {});
+  }
 })();

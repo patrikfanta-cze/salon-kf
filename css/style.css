@@ -403,3 +403,10 @@ a.card:hover { transform: translateY(-4px); }
 
 /* jen pro čtečky obrazovky (nadpisy panelů ceníku) */
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Z Instagramu (7. 12. 2026) */
+.ig[hidden] { display: none; }
+.ig-mrizka a { position: relative; display: block; border-radius: 10px; overflow: hidden; }
+.ig-mrizka a:hover img, .ig-mrizka a:focus-visible img { opacity: .85; }
+.ig-mrizka img { display: block; transition: opacity .2s; }
+.ig-video { position: absolute; top: 8px; right: 8px; width: 28px; height: 28px; border-radius: 50%; background: rgba(0,0,0,.45); color: #fff; font-size: 12px; line-height: 28px; text-align: center; }
