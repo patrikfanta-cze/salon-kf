@@ -184,8 +184,12 @@
         vhodne.slice(0, 12).forEach(function (x) {
           var a = document.createElement('a'), den = document.createElement('b');
           var od = Number(x.od.slice(0, 2)) * 60 + Number(x.od.slice(3));
-          a.href = 'tel:+420777592495';
           den.textContent = new Date(x.datum + 'T12:00:00').toLocaleDateString('cs-CZ', { weekday: 'long', day: 'numeric', month: 'numeric' });
+          /* předepsaná zpráva: v delším okně si klientka čas teprve domluví, proto „mezi“ */
+          var procedura = vyber.options[vyber.selectedIndex].textContent.replace(/ \([^()]*\)$/, '');
+          var kdy = x.min - min < 30 ? 'v ' + cas(od) : 'mezi ' + cas(od) + ' a ' + cas(od + x.min);
+          a.href = 'https://wa.me/420777592495?text=' + encodeURIComponent('Dobrý den, mám zájem o termín: ' + den.textContent + ' ' + x.datum.slice(0, 4) + ' ' + kdy + ' hod. – ' + procedura + '.');
+          a.target = '_blank'; a.rel = 'noopener';
           a.appendChild(den);
           a.appendChild(document.createTextNode(cas(od) + '–' + cas(od + x.min)));
           list.appendChild(a);
