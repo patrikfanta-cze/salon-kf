@@ -157,6 +157,25 @@
 
   /* ---------- rok v patičce ---------- */
   document.querySelectorAll('[data-year]').forEach(function (el) { el.textContent = new Date().getFullYear(); });
+  /* ---------- Volné termíny z diáře (náš server v ČR, jen datum, čas a délka) ---------- */
+  var volne = document.getElementById('volne-terminy');
+  if (volne && window.fetch) {
+    fetch('https://kalendar.salon-kf.cz/api/volne-web').then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+      var v = (d && d.volne) || [];
+      if (!v.length) return;
+      var list = volne.querySelector('.volne-list');
+      v.slice(0, 12).forEach(function (x) {
+        var a = document.createElement('a'), den = document.createElement('b'), h = Math.floor(x.min / 60), m = x.min % 60;
+        a.href = 'tel:+420777592495';
+        den.textContent = new Date(x.datum + 'T12:00:00').toLocaleDateString('cs-CZ', { weekday: 'long', day: 'numeric', month: 'numeric' });
+        a.appendChild(den);
+        a.appendChild(document.createTextNode(x.od + ' · ' + [h && h + ' h', m && m + ' min'].filter(Boolean).join(' ')));
+        list.appendChild(a);
+      });
+      volne.hidden = false;
+    }).catch(function () {});
+  }
+
   /* ---------- Z Instagramu: obrázky i seznam leží na našem serveru, návštěvník se s Metou nespojí ---------- */
   var ig = document.getElementById('instagram');
   if (ig && window.fetch) {
