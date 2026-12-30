@@ -422,6 +422,8 @@ a.card:hover { transform: translateY(-4px); }
 .volne select { width: 100%; max-width: 420px; min-height: 48px; padding: 0 14px; border: 1px solid var(--gold-light); border-radius: var(--radius); background: var(--cream-light); color: var(--olive); font-family: var(--sans); font-size: 1rem; }
 .volne-list { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 12px; }
 .volne-list:empty { display: none; }
+.volne-mesic { flex-basis: 100%; display: flex; align-items: center; gap: 12px; margin: 8px 0 0; font-family: var(--sans); font-size: .8rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--gold-text); }
+.volne-mesic::before, .volne-mesic::after { content: ''; flex: 1; height: 1px; background: var(--gold-light); }
 .volne-list a { display: flex; flex-direction: column; align-items: center; min-width: 140px; padding: 10px 18px; border: 1px solid var(--gold-light); border-radius: var(--radius); background: var(--cream-light); text-decoration: none; color: var(--olive); font-family: var(--sans); font-size: .85rem; }
 .volne-list a:hover { border-color: var(--gold); }
 .volne-list b { text-transform: capitalize; font-weight: 600; }

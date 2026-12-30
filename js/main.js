@@ -180,6 +180,7 @@
       vyber.addEventListener('change', function () {
         var min = Number(vyber.value);
         list.textContent = '';
+        var mesic = '';
         var vhodne = min ? v.filter(function (x) { return x.min >= min; }) : [];
         vhodne.slice(0, 12).forEach(function (x) {
           var a = document.createElement('a'), den = document.createElement('b');
@@ -192,6 +193,11 @@
           a.target = '_blank'; a.rel = 'noopener';
           a.appendChild(den);
           a.appendChild(document.createTextNode(cas(od) + '–' + cas(od + x.min)));
+          var m = new Date(x.datum + 'T12:00:00').toLocaleDateString('cs-CZ', { month: 'long', year: 'numeric' });
+          if (m !== mesic) { // každý měsíc začíná nadpisem mezi dvěma linkami
+            mesic = m;
+            var h = document.createElement('p'); h.className = 'volne-mesic'; h.textContent = m; list.appendChild(h);
+          }
           list.appendChild(a);
         });
         napoveda.hidden = !vhodne.length;
