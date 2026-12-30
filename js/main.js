@@ -195,6 +195,7 @@
           list.appendChild(a);
         });
         napoveda.hidden = !vhodne.length;
+        volne.querySelector('.volne-wa').hidden = !min; // Zavolat až po výběru služby
       });
       volne.hidden = false;
     }).catch(function () {});

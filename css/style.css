@@ -416,6 +416,7 @@ a.card:hover { transform: translateY(-4px); }
 .volne-pozn { margin: 0 0 14px; font-family: var(--sans); font-size: .75rem; color: var(--muted); }
 .volne-stop { margin: 12px 0 0; font-family: var(--sans); font-size: 1rem; font-weight: 700; color: #c62828; }
 .volne .volne-wa { margin-top: 16px; }
+.volne .volne-wa[hidden] { display: none; }
 .volne .kicker { margin: 0 0 2px; font-size: 1rem; font-weight: 700; color: var(--olive); }
 .volne[hidden] { display: none; }
 .volne select { width: 100%; max-width: 420px; min-height: 48px; padding: 0 14px; border: 1px solid var(--gold-light); border-radius: var(--radius); background: var(--cream-light); color: var(--olive); font-family: var(--sans); font-size: 1rem; }
