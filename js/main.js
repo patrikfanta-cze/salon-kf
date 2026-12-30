@@ -161,33 +161,43 @@
   var volne = document.getElementById('volne-terminy');
   if (volne && window.fetch) {
     fetch('https://kalendar.salon-kf.cz/api/volne-web').then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
-      var v = (d && d.volne) || [];
-      if (!v.length) return;
-      var list = volne.querySelector('.volne-list');
-      v.slice(0, 12).forEach(function (x) {
-        var a = document.createElement('a'), kdy = document.createElement('span'), co = document.createElement('span'), den = document.createElement('b'), h = Math.floor(x.min / 60), m = x.min % 60;
-        a.href = 'tel:+420777592495';
-        den.textContent = new Date(x.datum + 'T12:00:00').toLocaleDateString('cs-CZ', { weekday: 'long', day: 'numeric', month: 'numeric' });
-        kdy.className = 'volne-kdy'; co.className = 'volne-co';
-        kdy.appendChild(den);
-        kdy.appendChild(document.createTextNode(x.od + ' · ' + [h && h + ' h', m && m + ' min'].filter(Boolean).join(' ')));
-        /* po druzích a zkráceně, ať se to u termínu dá přečíst; co nikam nepatří, spadne do „Další“ */
-        var zbyva = (x.sluzby || []).slice();
-        [['Ošetření', /ošetření/i], ['Řasy a obočí', /lash|laminace|barvení|řasy/i], ['Masáže', /masáž|maderoterapie/i], ['Microneedling', /microneedling/i], ['Další', /./]].forEach(function (g) {
-          var moje = zbyva.filter(function (n) { return g[1].test(n); });
-          if (!moje.length) return;
-          zbyva = zbyva.filter(function (n) { return !g[1].test(n); });
-          var radek = document.createElement('span'), nadpis = document.createElement('b');
-          nadpis.textContent = g[0] + ': ';
-          radek.appendChild(nadpis);
-          radek.appendChild(document.createTextNode(moje.map(function (n) {
-            return n.replace(/ ošetření| masáž|^Microneedling – /, '').replace('Permanentní řasy – ', 'permanentní ').replace(/ \(.*\)/, '');
-          }).join(', ')));
-          co.appendChild(radek);
+      var v = (d && d.volne) || [], sluzby = (d && d.sluzby) || [];
+      if (!v.length || !sluzby.length) return;
+      var vyber = document.getElementById('volne-vyber'), list = volne.querySelector('.volne-list');
+      var nic = volne.querySelector('.volne-nic'), napoveda = volne.querySelector('.volne-napoveda');
+      var delka = function (min) { var h = Math.floor(min / 60), m = min % 60; return [h && h + ' h', m && m + ' min'].filter(Boolean).join(' '); };
+      var cas = function (min) { return ('0' + Math.floor(min / 60)).slice(-2) + ':' + ('0' + min % 60).slice(-2); };
+      /* procedury po druzích; co nikam nepatří, spadne do „Další“ */
+      var zbyva = sluzby.slice();
+      [['Ošetření', /ošetření/i], ['Řasy a obočí', /lash|laminace|barvení|řasy/i], ['Masáže', /masáž|maderoterapie/i], ['Microneedling', /microneedling/i], ['Další', /./]].forEach(function (g) {
+        var moje = zbyva.filter(function (s) { return g[1].test(s.nazev); });
+        if (!moje.length) return;
+        zbyva = zbyva.filter(function (s) { return !g[1].test(s.nazev); });
+        var skupina = document.createElement('optgroup');
+        skupina.label = g[0];
+        moje.forEach(function (s) {
+          var o = document.createElement('option');
+          o.value = s.min;
+          o.textContent = s.nazev + ' (' + delka(s.min) + ')';
+          skupina.appendChild(o);
         });
-        a.appendChild(kdy);
-        a.appendChild(co);
-        list.appendChild(a);
+        vyber.appendChild(skupina);
+      });
+      vyber.addEventListener('change', function () {
+        var min = Number(vyber.value);
+        list.textContent = '';
+        var vhodne = min ? v.filter(function (x) { return x.min >= min; }) : [];
+        vhodne.slice(0, 12).forEach(function (x) {
+          var a = document.createElement('a'), den = document.createElement('b');
+          var od = Number(x.od.slice(0, 2)) * 60 + Number(x.od.slice(3));
+          a.href = 'tel:+420777592495';
+          den.textContent = new Date(x.datum + 'T12:00:00').toLocaleDateString('cs-CZ', { weekday: 'long', day: 'numeric', month: 'numeric' });
+          a.appendChild(den);
+          a.appendChild(document.createTextNode(cas(od) + '–' + cas(od + x.min)));
+          list.appendChild(a);
+        });
+        nic.hidden = !min || vhodne.length > 0;
+        napoveda.hidden = !vhodne.length;
       });
       volne.hidden = false;
     }).catch(function () {});
