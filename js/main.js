@@ -165,11 +165,28 @@
       if (!v.length) return;
       var list = volne.querySelector('.volne-list');
       v.slice(0, 12).forEach(function (x) {
-        var a = document.createElement('a'), den = document.createElement('b'), h = Math.floor(x.min / 60), m = x.min % 60;
+        var a = document.createElement('a'), kdy = document.createElement('span'), co = document.createElement('span'), den = document.createElement('b'), h = Math.floor(x.min / 60), m = x.min % 60;
         a.href = 'tel:+420777592495';
         den.textContent = new Date(x.datum + 'T12:00:00').toLocaleDateString('cs-CZ', { weekday: 'long', day: 'numeric', month: 'numeric' });
-        a.appendChild(den);
-        a.appendChild(document.createTextNode(x.od + ' · ' + [h && h + ' h', m && m + ' min'].filter(Boolean).join(' ')));
+        kdy.className = 'volne-kdy'; co.className = 'volne-co';
+        kdy.appendChild(den);
+        kdy.appendChild(document.createTextNode(x.od + ' · ' + [h && h + ' h', m && m + ' min'].filter(Boolean).join(' ')));
+        /* po druzích a zkráceně, ať se to u termínu dá přečíst; co nikam nepatří, spadne do „Další“ */
+        var zbyva = (x.sluzby || []).slice();
+        [['Ošetření', /ošetření/i], ['Řasy a obočí', /lash|laminace|barvení|řasy/i], ['Masáže', /masáž|maderoterapie/i], ['Microneedling', /microneedling/i], ['Další', /./]].forEach(function (g) {
+          var moje = zbyva.filter(function (n) { return g[1].test(n); });
+          if (!moje.length) return;
+          zbyva = zbyva.filter(function (n) { return !g[1].test(n); });
+          var radek = document.createElement('span'), nadpis = document.createElement('b');
+          nadpis.textContent = g[0] + ': ';
+          radek.appendChild(nadpis);
+          radek.appendChild(document.createTextNode(moje.map(function (n) {
+            return n.replace(/ ošetření| masáž|^Microneedling – /, '').replace('Permanentní řasy – ', 'permanentní ').replace(/ \(.*\)/, '');
+          }).join(', ')));
+          co.appendChild(radek);
+        });
+        a.appendChild(kdy);
+        a.appendChild(co);
         list.appendChild(a);
       });
       volne.hidden = false;
