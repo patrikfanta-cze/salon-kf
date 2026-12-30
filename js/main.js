@@ -167,24 +167,15 @@
       var napoveda = volne.querySelector('.volne-napoveda');
       var delka = function (min) { var h = Math.floor(min / 60), m = min % 60; return [h && h + ' h', m && m + ' min'].filter(Boolean).join(' '); };
       var cas = function (min) { return ('0' + Math.floor(min / 60)).slice(-2) + ':' + ('0' + min % 60).slice(-2); };
-      /* procedury po druzích; co nikam nepatří, spadne do „Další“ */
       /* v nabídce jen to, co se do některého volného času vejde */
       var nejdelsi = Math.max.apply(null, v.map(function (x) { return x.min; }));
-      var zbyva = sluzby.filter(function (s) { return s.min <= nejdelsi; });
-      if (!zbyva.length) return;
-      [['Ošetření', /ošetření/i], ['Řasy a obočí', /lash|laminace|barvení|řasy/i], ['Masáže', /masáž|maderoterapie/i], ['Microneedling', /microneedling/i], ['Další', /./]].forEach(function (g) {
-        var moje = zbyva.filter(function (s) { return g[1].test(s.nazev); });
-        if (!moje.length) return;
-        zbyva = zbyva.filter(function (s) { return !g[1].test(s.nazev); });
-        var skupina = document.createElement('optgroup');
-        skupina.label = g[0];
-        moje.forEach(function (s) {
-          var o = document.createElement('option');
-          o.value = s.min;
-          o.textContent = s.nazev + ' (' + delka(s.min) + ')';
-          skupina.appendChild(o);
-        });
-        vyber.appendChild(skupina);
+      var nabidka = sluzby.filter(function (s) { return s.min <= nejdelsi; });
+      if (!nabidka.length) return;
+      nabidka.forEach(function (s) {
+        var o = document.createElement('option');
+        o.value = s.min;
+        o.textContent = s.nazev + ' (' + delka(s.min) + ')';
+        vyber.appendChild(o);
       });
       vyber.addEventListener('change', function () {
         var min = Number(vyber.value);
