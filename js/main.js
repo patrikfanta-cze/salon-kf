@@ -164,11 +164,14 @@
       var v = (d && d.volne) || [], sluzby = (d && d.sluzby) || [];
       if (!v.length || !sluzby.length) return;
       var vyber = document.getElementById('volne-vyber'), list = volne.querySelector('.volne-list');
-      var nic = volne.querySelector('.volne-nic'), napoveda = volne.querySelector('.volne-napoveda');
+      var napoveda = volne.querySelector('.volne-napoveda');
       var delka = function (min) { var h = Math.floor(min / 60), m = min % 60; return [h && h + ' h', m && m + ' min'].filter(Boolean).join(' '); };
       var cas = function (min) { return ('0' + Math.floor(min / 60)).slice(-2) + ':' + ('0' + min % 60).slice(-2); };
       /* procedury po druzích; co nikam nepatří, spadne do „Další“ */
-      var zbyva = sluzby.slice();
+      /* v nabídce jen to, co se do některého volného času vejde */
+      var nejdelsi = Math.max.apply(null, v.map(function (x) { return x.min; }));
+      var zbyva = sluzby.filter(function (s) { return s.min <= nejdelsi; });
+      if (!zbyva.length) return;
       [['Ošetření', /ošetření/i], ['Řasy a obočí', /lash|laminace|barvení|řasy/i], ['Masáže', /masáž|maderoterapie/i], ['Microneedling', /microneedling/i], ['Další', /./]].forEach(function (g) {
         var moje = zbyva.filter(function (s) { return g[1].test(s.nazev); });
         if (!moje.length) return;
@@ -196,7 +199,6 @@
           a.appendChild(document.createTextNode(cas(od) + '–' + cas(od + x.min)));
           list.appendChild(a);
         });
-        nic.hidden = !min || vhodne.length > 0;
         napoveda.hidden = !vhodne.length;
       });
       volne.hidden = false;
