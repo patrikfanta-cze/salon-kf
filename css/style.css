@@ -426,5 +426,6 @@ a.card:hover { transform: translateY(-4px); }
 .volne-mesic::before, .volne-mesic::after { content: ''; flex: 1; height: 1px; background: var(--gold-light); }
 .volne-list a { display: flex; flex-direction: column; align-items: center; min-width: 140px; padding: 10px 18px; border: 1px solid var(--gold-light); border-radius: var(--radius); background: var(--cream-light); text-decoration: none; color: var(--olive); font-family: var(--sans); font-size: .85rem; }
 .volne-list a:hover { border-color: var(--gold); }
+.volne-list a.volne-sedy { background: #e6e4e0; border-color: #cfccc6; color: #77736c; cursor: default; }
 .volne-list b { text-transform: capitalize; font-weight: 600; }
 .volne-napoveda { margin: 10px 0 0; font-family: var(--sans); font-size: .75rem; color: var(--muted); }

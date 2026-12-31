@@ -191,6 +191,20 @@
           var kdy = x.min - min < 30 ? 'v ' + cas(od) : 'mezi ' + cas(od) + ' a ' + cas(od + x.min);
           a.href = 'https://wa.me/420777592495?text=' + encodeURIComponent('Dobrý den, mám zájem o termín: ' + den.textContent + ' ' + x.datum.slice(0, 4) + ' ' + kdy + ' hod. – ' + procedura + '.');
           a.target = '_blank'; a.rel = 'noopener';
+          /* po klepnutí termín na hodinu zešedne (jen v tomto prohlížeči), ať se neposílá dvakrát */
+          var klic = 'volne-' + x.datum + ' ' + x.od, odkaz = a.href;
+          var zamkni = function (ms) {
+            a.removeAttribute('href'); a.classList.add('volne-sedy'); a.setAttribute('aria-disabled', 'true');
+            setTimeout(function () { a.href = odkaz; a.classList.remove('volne-sedy'); a.removeAttribute('aria-disabled'); }, ms);
+          };
+          var zbyva = 0;
+          try { zbyva = Number(localStorage.getItem(klic)) + 3600000 - Date.now(); } catch (e) { /* zakázané úložiště */ }
+          if (zbyva > 0) zamkni(zbyva);
+          a.addEventListener('click', function () {
+            if (!a.hasAttribute('href')) return;
+            try { localStorage.setItem(klic, Date.now()); } catch (e) { /* zašedne aspoň do obnovení stránky */ }
+            setTimeout(function () { zamkni(3600000); }, 0); // až po otevření WhatsAppu
+          });
           a.appendChild(den);
           a.appendChild(document.createTextNode(cas(od) + '–' + cas(od + x.min)));
           var m = new Date(x.datum + 'T12:00:00').toLocaleDateString('cs-CZ', { month: 'long', year: 'numeric' });
