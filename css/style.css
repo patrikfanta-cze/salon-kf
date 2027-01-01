@@ -442,3 +442,9 @@ a.card:hover { transform: translateY(-4px); }
   .hero .leaf-r { width: 125px; }
 }
 @media (prefers-reduced-motion: reduce) { .hero .leaf { animation: none; } }
+
+/* stejné lístky na podstránkách, ve stejném rohu jako dřívější větvička */
+.page-head > :not(.leaf) { position: relative; z-index: 1; }
+.page-head .leaf-l { top: 0; left: -10px; width: 280px; opacity: 1; translate: 0 -12px; transform-origin: 0 0; animation: vanek 9s ease-in-out infinite alternate; }
+@media (max-width: 680px) { .page-head .leaf-l { width: 150px; } }
+@media (prefers-reduced-motion: reduce) { .page-head .leaf-l { animation: none; } }
