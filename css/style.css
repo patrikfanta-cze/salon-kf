@@ -429,3 +429,16 @@ a.card:hover { transform: translateY(-4px); }
 .volne-list a.volne-sedy { background: #e6e4e0; border-color: #cfccc6; color: #77736c; cursor: default; }
 .volne-list b { text-transform: capitalize; font-weight: 600; }
 .volne-napoveda { margin: 10px 0 0; font-family: var(--sans); font-size: .75rem; color: var(--muted); }
+
+/* lístky v úvodu (z Katčina letáku), každý roh jiná větvička */
+.hero > .wrap, .hero .reviews-strip { position: relative; z-index: 1; }
+.hero .leaf { top: 0; bottom: auto; opacity: 1; translate: 0 -16px; animation: vanek 9s ease-in-out infinite alternate; }
+.hero .leaf-l { left: -10px; width: 360px; transform: none; transform-origin: 0 0; }
+.hero .leaf-r { right: -10px; width: 250px; transform: none; transform-origin: 100% 0; animation-duration: 11s; }
+@keyframes vanek { to { transform: rotate(1.8deg) scale(1.03); } }
+@media (max-width: 680px) {
+  .hero { padding-top: 70px; }
+  .hero .leaf-l { width: 180px; }
+  .hero .leaf-r { width: 125px; }
+}
+@media (prefers-reduced-motion: reduce) { .hero .leaf { animation: none; } }
