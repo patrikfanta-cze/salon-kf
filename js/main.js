@@ -182,7 +182,7 @@
         list.textContent = '';
         var mesic = '';
         var vhodne = min ? v.filter(function (x) { return x.min >= min; }) : [];
-        vhodne.slice(0, 12).forEach(function (x) {
+        vhodne.forEach(function (x) {
           var a = document.createElement('a'), den = document.createElement('b');
           var od = Number(x.od.slice(0, 2)) * 60 + Number(x.od.slice(3));
           den.textContent = new Date(x.datum + 'T12:00:00').toLocaleDateString('cs-CZ', { weekday: 'long', day: 'numeric', month: 'numeric' });
