@@ -213,11 +213,14 @@
             var h = document.createElement('p'); h.className = 'volne-mesic'; h.textContent = m; list.appendChild(h);
           }
           if (x.min > 120 && x.min >= 2 * min) { // delší volno: na výběr začátky po délce procedury
-            var blok = document.createElement('div'); blok.className = 'volne-den'; blok.appendChild(nadpis);
+            /* časy se rozbalí až po klepnutí na den */
+            var blok = document.createElement('details'), hlava = document.createElement('summary'); blok.className = 'volne-den';
+            hlava.appendChild(nadpis); hlava.appendChild(document.createTextNode(cas(od) + '–' + cas(od + x.min))); blok.appendChild(hlava);
+            var casy = document.createElement('div'); blok.appendChild(casy);
             for (var t = od; t + min <= od + x.min; t += min) {
               var c = odkazNa('v ' + cas(t), 'volne-' + x.datum + ' ' + cas(t));
               c.textContent = cas(t);
-              blok.appendChild(c);
+              casy.appendChild(c);
             }
             list.appendChild(blok);
             return;

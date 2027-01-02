@@ -428,9 +428,14 @@ a.card:hover { transform: translateY(-4px); }
 .volne-list a:hover { border-color: var(--gold); }
 .volne-list a.volne-sedy { background: #e6e4e0; border-color: #cfccc6; color: #77736c; cursor: default; }
 .volne-list b { text-transform: capitalize; font-weight: 600; }
-.volne-den { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; padding: 10px; border: 1px solid var(--gold-light); border-radius: var(--radius); font-family: var(--sans); font-size: .85rem; color: var(--olive); }
-.volne-den b { flex-basis: 100%; text-align: center; }
-.volne-list .volne-den a { min-width: 76px; padding: 10px; }
+.volne-den { min-width: 140px; border: 1px solid var(--gold-light); border-radius: var(--radius); background: var(--cream-light); font-family: var(--sans); font-size: .85rem; color: var(--olive); }
+.volne-den summary { display: flex; flex-direction: column; align-items: center; padding: 10px 18px; list-style: none; cursor: pointer; }
+.volne-den summary::-webkit-details-marker { display: none; }
+.volne-den summary::after { content: 'vybrat čas ▾'; font-size: .7rem; color: var(--gold-text); }
+.volne-den[open] { flex-basis: 100%; padding-bottom: 10px; border-color: var(--gold); }
+.volne-den div { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; padding: 0 10px; }
+.volne-den[open] summary::after { content: 'vyberte čas ▴'; }
+.volne-list .volne-den a { min-width: 76px; padding: 10px; background: var(--white); }
 .volne-napoveda { margin: 10px 0 0; font-family: var(--sans); font-size: .75rem; color: var(--muted); }
 
 /* lístky v úvodu (z Katčina letáku), každý roh jiná větvička */
