@@ -183,35 +183,49 @@
         var mesic = '';
         var vhodne = min ? v.filter(function (x) { return x.min >= min; }) : [];
         vhodne.forEach(function (x) {
-          var a = document.createElement('a'), den = document.createElement('b');
           var od = Number(x.od.slice(0, 2)) * 60 + Number(x.od.slice(3));
-          den.textContent = new Date(x.datum + 'T12:00:00').toLocaleDateString('cs-CZ', { weekday: 'long', day: 'numeric', month: 'numeric' });
-          /* předepsaná zpráva: v delším okně si klientka čas teprve domluví, proto „mezi“ */
+          var datum = new Date(x.datum + 'T12:00:00');
+          var den = datum.toLocaleDateString('cs-CZ', { weekday: 'long', day: 'numeric', month: 'numeric' });
           var procedura = vyber.options[vyber.selectedIndex].textContent.replace(/ \([^()]*\)$/, '');
-          var kdy = x.min - min < 30 ? 'v ' + cas(od) : 'mezi ' + cas(od) + ' a ' + cas(od + x.min);
-          a.href = 'https://wa.me/420777592495?text=' + encodeURIComponent('Dobrý den, mám zájem o termín: ' + den.textContent + ' ' + x.datum.slice(0, 4) + ' ' + kdy + ' hod. – ' + procedura + '.');
-          a.target = '_blank'; a.rel = 'noopener';
-          /* po klepnutí termín na hodinu zešedne (jen v tomto prohlížeči), ať se neposílá dvakrát */
-          var klic = 'volne-' + x.datum + ' ' + x.od, odkaz = a.href;
-          var zamkni = function (ms) {
-            a.removeAttribute('href'); a.classList.add('volne-sedy'); a.setAttribute('aria-disabled', 'true');
-            setTimeout(function () { a.href = odkaz; a.classList.remove('volne-sedy'); a.removeAttribute('aria-disabled'); }, ms);
+          /* odkaz na WhatsApp s předepsanou zprávou; po klepnutí na hodinu zešedne (jen v tomto prohlížeči) */
+          var odkazNa = function (kdy, klic) {
+            var a = document.createElement('a');
+            var odkaz = 'https://wa.me/420777592495?text=' + encodeURIComponent('Dobrý den, mám zájem o termín: ' + den + ' ' + x.datum.slice(0, 4) + ' ' + kdy + ' hod. – ' + procedura + '.');
+            a.href = odkaz; a.target = '_blank'; a.rel = 'noopener';
+            var zamkni = function (ms) {
+              a.removeAttribute('href'); a.classList.add('volne-sedy'); a.setAttribute('aria-disabled', 'true');
+              setTimeout(function () { a.href = odkaz; a.classList.remove('volne-sedy'); a.removeAttribute('aria-disabled'); }, ms);
+            };
+            var zbyva = 0;
+            try { zbyva = Number(localStorage.getItem(klic)) + 3600000 - Date.now(); } catch (e) { /* zakázané úložiště */ }
+            if (zbyva > 0) zamkni(zbyva);
+            a.addEventListener('click', function () {
+              if (!a.hasAttribute('href')) return;
+              try { localStorage.setItem(klic, Date.now()); } catch (e) { /* zašedne aspoň do obnovení stránky */ }
+              setTimeout(function () { zamkni(3600000); }, 0); // až po otevření WhatsAppu
+            });
+            return a;
           };
-          var zbyva = 0;
-          try { zbyva = Number(localStorage.getItem(klic)) + 3600000 - Date.now(); } catch (e) { /* zakázané úložiště */ }
-          if (zbyva > 0) zamkni(zbyva);
-          a.addEventListener('click', function () {
-            if (!a.hasAttribute('href')) return;
-            try { localStorage.setItem(klic, Date.now()); } catch (e) { /* zašedne aspoň do obnovení stránky */ }
-            setTimeout(function () { zamkni(3600000); }, 0); // až po otevření WhatsAppu
-          });
-          a.appendChild(den);
-          a.appendChild(document.createTextNode(cas(od) + '–' + cas(od + x.min)));
-          var m = new Date(x.datum + 'T12:00:00').toLocaleDateString('cs-CZ', { month: 'long', year: 'numeric' });
+          var nadpis = document.createElement('b'); nadpis.textContent = den;
+          var m = datum.toLocaleDateString('cs-CZ', { month: 'long', year: 'numeric' });
           if (m !== mesic) { // každý měsíc začíná nadpisem mezi dvěma linkami
             mesic = m;
             var h = document.createElement('p'); h.className = 'volne-mesic'; h.textContent = m; list.appendChild(h);
           }
+          if (x.min > 120 && x.min >= 2 * min) { // delší volno: na výběr začátky po délce procedury
+            var blok = document.createElement('div'); blok.className = 'volne-den'; blok.appendChild(nadpis);
+            for (var t = od; t + min <= od + x.min; t += min) {
+              var c = odkazNa('v ' + cas(t), 'volne-' + x.datum + ' ' + cas(t));
+              c.textContent = cas(t);
+              blok.appendChild(c);
+            }
+            list.appendChild(blok);
+            return;
+          }
+          /* v kratším okně si klientka čas teprve domluví, proto „mezi“ */
+          var a = odkazNa(x.min - min < 30 ? 'v ' + cas(od) : 'mezi ' + cas(od) + ' a ' + cas(od + x.min), 'volne-' + x.datum + ' ' + x.od);
+          a.appendChild(nadpis);
+          a.appendChild(document.createTextNode(cas(od) + '–' + cas(od + x.min)));
           list.appendChild(a);
         });
         napoveda.hidden = !vhodne.length;
