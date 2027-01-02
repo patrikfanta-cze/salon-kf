@@ -226,7 +226,8 @@
             return;
           }
           /* v kratším okně si klientka čas teprve domluví, proto „mezi“ */
-          var a = odkazNa(x.min - min < 30 ? 'v ' + cas(od) : 'mezi ' + cas(od) + ' a ' + cas(od + x.min), 'volne-' + x.datum + ' ' + x.od);
+          var presny = x.min - min < 30; // přesný čas sdílí zámek s tlačítkem téhož času, rozmezí má vlastní
+          var a = odkazNa(presny ? 'v ' + cas(od) : 'mezi ' + cas(od) + ' a ' + cas(od + x.min), 'volne-' + x.datum + ' ' + x.od + (presny ? '' : '-' + cas(od + x.min)));
           a.appendChild(nadpis);
           a.appendChild(document.createTextNode(cas(od) + '–' + cas(od + x.min)));
           list.appendChild(a);

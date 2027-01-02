@@ -435,7 +435,8 @@ a.card:hover { transform: translateY(-4px); }
 .volne-den[open] { flex-basis: 100%; padding-bottom: 10px; border-color: var(--gold); }
 .volne-den div { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; padding: 0 10px; }
 .volne-den[open] summary::after { content: 'vyberte čas ▴'; }
-.volne-list .volne-den a { min-width: 76px; padding: 10px; background: var(--white); }
+.volne-list .volne-den a { min-width: 76px; padding: 10px; }
+.volne-list .volne-den a:not(.volne-sedy) { background: var(--white); }
 .volne-napoveda { margin: 10px 0 0; font-family: var(--sans); font-size: .75rem; color: var(--muted); }
 
 /* lístky v úvodu (z Katčina letáku), každý roh jiná větvička */
